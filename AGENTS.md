@@ -65,10 +65,19 @@ docs/ARCHITECTURE.md  architecture, contracts, ASSUMPTIONs, risks, decisions
 - Never replay, forge or modify Instagram requests. Never hardcode or depend on `doc_id`s.
 - Never read, log or store cookies, `csrftoken`, `fb_dtsg`, `lsd`, `jazoest`, request headers or any auth material. The observer reads only `fb_api_req_friendly_name` and the whitelisted `variables` hint fields, nothing else.
 - Never persist raw payloads. Persist only parsed, normalized fields.
-- Never touch real Instagram from tests or while developing. Fixtures are synthetic; never put real accounts or real people's data in them.
+- Never touch real Instagram from tests. While developing, real Instagram is only for the read-only research in "Building a new feature" below. Fixtures are synthetic; never put real accounts or real people's data in them.
 - Never add permissions beyond `storage`, `alarms`, `scripting`, optional `notifications`, and host `https://www.instagram.com/*`. No remote code, no CDN scripts, no `eval`.
 - Never exceed the hard caps (50 searches / 120 profile opens per day). Never add outreach features (DMs, follows, likes, comments).
 - Never inject UI into instagram.com.
+
+## Building a new feature
+
+Before writing the script for a new Instagram-facing feature, research the real page instead of guessing:
+
+1. Open a Chrome session (Claude in Chrome) with instagram.com open in the owner's logged-in account, and go to the screens the feature touches.
+2. Inspect the page's HTML and accessibility tree (roles, aria-labels, visible text in English and Spanish) to design the selectors and the driver flow the user asked for.
+3. Keep it read-only and short: browse like a person, a few pages only. No follows, likes, comments, DMs or posting; never read cookies, tokens or request headers; never copy real accounts or people's data into the repo.
+4. Turn what you learned into synthetic fixtures, selectors in `selectors.ts`, driver/parser code and tests, then update the matching `ASSUMPTION` in `docs/ARCHITECTURE.md`.
 
 ## When Instagram changes
 
