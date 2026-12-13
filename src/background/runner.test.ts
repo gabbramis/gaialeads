@@ -163,6 +163,33 @@ describe('SessionRunner', () => {
     expect((await db.plan.toArray())[0]?.sessions[0]?.status).toBe('done');
   });
 
+  it('goes from search results to the click quickly (exact query match)', async () => {
+    const { reason, fake } = await runSession(BASE_SCRIPT, 2);
+    expect(reason).toBe('actions_done');
+    const lastType = fake.commands.lastIndexOf('typeChar');
+    const click = fake.commands.indexOf('clickResult');
+    // Unscaled waits only: no 12 s capture timeout between typing and clicking.
+    expect((fake.times[click] ?? 0) - (fake.times[lastType] ?? 0)).toBeLessThan(1_000);
+  });
+
+  it(
+    'does not wait for the full timeout when responses carry no query hint',
+    { timeout: 15_000 },
+    async () => {
+      const started = Date.now();
+      const { reason, fake } = await runSession({ ...BASE_SCRIPT, omitQueryHint: true }, 2);
+      expect(reason).toBe('actions_done');
+      const [query] = await db.queries.toArray();
+      expect(query).toMatchObject({ usersReturned: 2, newCandidates: 2 });
+      const lastType = fake.commands.lastIndexOf('typeChar');
+      const click = fake.commands.indexOf('clickResult');
+      const gap = (fake.times[click] ?? 0) - (fake.times[lastType] ?? 0);
+      expect(gap).toBeGreaterThanOrEqual(1_900); // settle window
+      expect(gap).toBeLessThan(4_000); // not the 12 s timeout
+      expect(Date.now() - started).toBeLessThan(8_000);
+    },
+  );
+
   it('stops on a non-200 profile response and escalates the kill switch', async () => {
     const { reason } = await runSession({ ...BASE_SCRIPT, profileStatus: 429 }, 10);
     expect(reason).toBe('blocked_http');

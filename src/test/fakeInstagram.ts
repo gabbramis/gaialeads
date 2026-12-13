@@ -14,11 +14,15 @@ export interface FakeInstagramScript {
   chainingUsers?: ChainingUser[];
   loggedIn?: boolean;
   failOpenSearch?: boolean;
+  /** Search responses carry no query hint (Instagram changed where it sends the query). */
+  omitQueryHint?: boolean;
 }
 
 export class FakeInstagram {
   typed = '';
   readonly commands: DriverCommand['kind'][] = [];
+  /** Timestamps (ms) of every driver command, in order. */
+  readonly times: number[] = [];
   private currentProfile: ProfileSnapshot | null = null;
 
   constructor(
@@ -42,6 +46,7 @@ export class FakeInstagram {
 
   handle(command: DriverCommand): Promise<DriverResult> {
     this.commands.push(command.kind);
+    this.times.push(Date.now());
     const ok: DriverResult = { ok: true, page: this.page() };
     if (command.kind !== 'probe' && this.script.loggedIn === false) {
       return Promise.resolve({ ok: false, failure: 'not_logged_in' });
@@ -65,7 +70,7 @@ export class FakeInstagram {
           operation: 'search',
           ok: true,
           status: 200,
-          hints: { query: this.typed },
+          hints: this.script.omitQueryHint ? {} : { query: this.typed },
           capturedAt: Date.now(),
           data: { users },
         });

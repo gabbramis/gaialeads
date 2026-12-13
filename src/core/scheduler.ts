@@ -55,6 +55,9 @@ export const PACING = {
   minKeystrokeMs: 60,
   maxKeystrokeMs: 180,
   scrollChance: 0.3,
+  /** Looking at fresh search results before clicking one. */
+  minGlanceMs: 2_000,
+  maxGlanceMs: 6_000,
 } as const;
 
 export const DAY_OFF_PROBABILITY = 1 / 7;
@@ -235,6 +238,11 @@ export function nextActionDelayMs(rng: Rng): number {
       ? uniform(rng, p.minLongPauseMs, p.maxLongPauseMs)
       : uniform(rng, p.minActionDelayMs, p.maxActionDelayMs),
   );
+}
+
+/** 2-6 s: the pause between a search and clicking one of its results, still on screen. */
+export function glanceDelayMs(rng: Rng): number {
+  return Math.round(uniform(rng, PACING.minGlanceMs, PACING.maxGlanceMs));
 }
 
 export function dwellMs(rng: Rng): number {

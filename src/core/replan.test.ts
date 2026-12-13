@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createSeededRng } from './rng';
-import { mergeReplan, nextWakeAt, type DayPlan, type PlannedSession } from './scheduler';
+import {
+  glanceDelayMs,
+  mergeReplan,
+  nextWakeAt,
+  PACING,
+  type DayPlan,
+  type PlannedSession,
+} from './scheduler';
 import { MINUTE_MS } from './time';
 
 function session(id: string, start: number, status: PlannedSession['status']): PlannedSession {
@@ -66,5 +73,17 @@ describe('nextWakeAt', () => {
       expect(at).toBeGreaterThanOrEqual(MINUTE_MS);
       expect(at).toBeLessThanOrEqual(20 * MINUTE_MS);
     }
+  });
+});
+
+describe('glanceDelayMs', () => {
+  it('stays within 2-6 s, shorter than the normal pause between actions', () => {
+    const rng = createSeededRng(3);
+    for (let i = 0; i < 500; i++) {
+      const ms = glanceDelayMs(rng);
+      expect(ms).toBeGreaterThanOrEqual(PACING.minGlanceMs);
+      expect(ms).toBeLessThanOrEqual(PACING.maxGlanceMs);
+    }
+    expect(PACING.maxGlanceMs).toBeLessThanOrEqual(PACING.minActionDelayMs);
   });
 });

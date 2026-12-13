@@ -6,6 +6,7 @@ import { buildQueryCombos, countAvailableQueries, queryKey, selectQueries } from
 import type { Rng } from '@/core/rng';
 import {
   dwellMs,
+  glanceDelayMs,
   keystrokeDelayMs,
   nextActionDelayMs,
   scrollDelta,
@@ -49,6 +50,8 @@ import { ensureManagedTab, sendDriverCommand } from './tab';
 export const WATCHDOG_ALARM = 'gaia-watchdog';
 const KEEPALIVE_MS = 20_000;
 const SEARCH_CAPTURE_TIMEOUT_MS = 12_000;
+/** After a search response without a recognizable query, wait this long for a newer one. */
+const SEARCH_SETTLE_MS = 2_000;
 const PROFILE_CAPTURE_TIMEOUT_MS = 15_000;
 const CHAINING_CAPTURE_TIMEOUT_MS = 10_000;
 const READY_ATTEMPTS = 5;
@@ -62,7 +65,8 @@ const NORMAL_END: readonly StopReason[] = [
   'outside_window',
 ];
 
-type StepResult = 'ok' | 'driver_failure' | 'nothing_to_do';
+/** `results`: a search left fresh candidates on screen, so the next click can be quick. */
+type StepResult = 'ok' | 'results' | 'driver_failure' | 'nothing_to_do';
 
 interface ActiveRun {
   cp: ActiveSessionCheckpoint;
@@ -431,6 +435,11 @@ export class SessionRunner {
       }
       await this.checkpoint(run);
       if (run.stopReason) break;
+      if (result === 'results') {
+        // Fresh results are on screen: glance at them and click, like a person would.
+        await this.sleep(glanceDelayMs(this.rng));
+        continue;
+      }
       if (shouldScroll(this.rng))
         await this.drive(run, { kind: 'scroll', dy: scrollDelta(this.rng) });
       await this.sleep(nextActionDelayMs(this.rng));
@@ -495,21 +504,13 @@ export class SessionRunner {
     if (!(await this.drive(run, { kind: 'clearSearch' })).ok) return 'driver_failure';
     const mark = this.bus.mark();
     if (!(await this.typeText(run, combo.text))) return run.stopReason ? 'ok' : 'driver_failure';
+    const typedMark = this.bus.mark();
 
     const today = dateKeyOf(Date.now(), settings.schedule.timezone);
     await incrementQuota(today, 'searches');
     run.searches++;
 
-    const key = queryKey(combo.text);
-    const capture =
-      (await this.waitCapture(
-        (c) =>
-          c.operation === 'search' &&
-          c.hints.query !== undefined &&
-          queryKey(c.hints.query) === key,
-        SEARCH_CAPTURE_TIMEOUT_MS,
-        mark,
-      )) ?? this.bus.latest((c) => c.operation === 'search', mark);
+    const capture = await this.waitSearchResults(combo.text, mark, typedMark);
 
     const queryId = await db.queries.add({
       text: combo.text,
@@ -544,7 +545,35 @@ export class SessionRunner {
       queryId ?? null,
     );
     await db.queries.update(queryId, { usersReturned: users.length, newCandidates: added });
-    return 'ok';
+    return added > 0 ? 'results' : 'ok';
+  }
+
+  /**
+   * Waits for the response to the typed query. An exact match on the query hint ends the wait at
+   * once. Responses without a usable hint also count: take the latest one seen since typing began
+   * (or the first one after typing, up to the timeout), then allow a short settle window in case a
+   * newer one follows, since responses to earlier keystrokes can arrive late.
+   */
+  private async waitSearchResults(
+    text: string,
+    mark: number,
+    typedMark: number,
+  ): Promise<Capture | null> {
+    const key = queryKey(text);
+    const exact = (c: Capture) =>
+      c.operation === 'search' && c.hints.query !== undefined && queryKey(c.hints.query) === key;
+    const usable = (c: Capture) =>
+      exact(c) || (c.operation === 'search' && c.hints.query === undefined);
+
+    const exactSeen = this.bus.latest(exact, mark);
+    if (exactSeen) return exactSeen;
+    const found =
+      this.bus.latest(usable, mark) ??
+      (await this.waitCapture(usable, SEARCH_CAPTURE_TIMEOUT_MS, typedMark));
+    if (!found || exact(found)) return found;
+
+    const newer = await this.waitCapture(usable, SEARCH_SETTLE_MS, this.bus.mark());
+    return newer ?? found;
   }
 
   private async doOpenProfile(run: ActiveRun): Promise<StepResult> {
