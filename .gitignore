@@ -1,0 +1,8 @@
+node_modules
+.output
+.wxt
+coverage
+stats.html
+*.log
+.DS_Store
+web-ext.config.ts
