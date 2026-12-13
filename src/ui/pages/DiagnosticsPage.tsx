@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/ui/components/ui/table';
+import { SkippedCandidatesCard } from '@/ui/components/SkippedCandidatesCard';
 import type { AppData } from '@/ui/hooks/useAppData';
 import { formatDateTime, formatDuration, formatRelative } from '@/ui/lib/format';
 import { label, OPERATION_LABEL, SESSION_STATUS_LABEL, STOP_REASON_LABEL } from '@/ui/lib/labels';
@@ -181,6 +182,8 @@ export function DiagnosticsPage({ data, now }: { data: AppData; now: number }) {
           </Table>
         </CardContent>
       </Card>
+
+      <SkippedCandidatesCard tz={tz} />
 
       <Card>
         <CardHeader>
