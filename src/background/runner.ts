@@ -45,7 +45,7 @@ import { HARD_CAPS, type Settings } from '@/settings/schema';
 import { loadSettings } from '@/settings/store';
 import { CaptureBus } from './captureBus';
 import { notifyBlock } from './notify';
-import { ensureManagedTab, sendDriverCommand } from './tab';
+import { closeManagedTab, ensureManagedTab, sendDriverCommand } from './tab';
 
 export const WATCHDOG_ALARM = 'gaia-watchdog';
 const KEEPALIVE_MS = 20_000;
@@ -231,6 +231,7 @@ export class SessionRunner {
     });
     await setPlanSessionStatus(cp.planDate, cp.sessionId, 'interrupted');
     await updateState(now, timezone, (s) => ({ ...s, activeSession: null }));
+    await closeManagedTab(timezone).catch(() => undefined);
     await logEvent(
       'warn',
       'session_end',
@@ -731,6 +732,7 @@ export class SessionRunner {
     } finally {
       this.active = null;
       this.bus.reset();
+      await closeManagedTab(tz).catch(() => undefined);
       await browser.alarms.clear(WATCHDOG_ALARM);
       this.onFinished();
     }

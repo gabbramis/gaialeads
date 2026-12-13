@@ -9,7 +9,7 @@ export default defineConfig({
   manifest: {
     name: 'Gaia Lead Finder',
     description: 'Finds local small-business leads on Instagram. All data stays in this browser.',
-    permissions: ['storage', 'alarms', 'scripting'],
+    permissions: ['storage', 'alarms', 'scripting', 'tabGroups'],
     optional_permissions: ['notifications'],
     host_permissions: ['https://www.instagram.com/*'],
     action: { default_title: 'Gaia Lead Finder' },

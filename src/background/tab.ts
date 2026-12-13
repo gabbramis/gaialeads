@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import { INSTAGRAM_EXPLORE_URL } from '@/adapters/instagram/selectors';
+import { localParts } from '@/core/time';
 import { db } from '@/db';
 import { updateState } from '@/db/repos/state';
 import {
@@ -14,6 +15,9 @@ const OBSERVER_FILE = '/observer.js';
 const CONTENT_FILE = '/content-scripts/instagram.js';
 const DRIVER_TIMEOUT_MS = 15_000;
 const LOAD_TIMEOUT_MS = 30_000;
+const GROUP_PREFIX = 'GLF-';
+/** `chrome.tabGroups.TAB_GROUP_ID_NONE`. */
+const NO_GROUP = -1;
 
 export async function managedTabId(): Promise<number | null> {
   return (await db.state.get('current'))?.managedTabId ?? null;
@@ -71,6 +75,9 @@ export async function ensureManagedTab(
     try {
       const tab = await browser.tabs.get(existing);
       if (tab.url?.startsWith(INSTAGRAM_ORIGIN)) {
+        if ((tab.groupId ?? NO_GROUP) === NO_GROUP) {
+          await groupManagedTab(existing, Date.now(), timezone);
+        }
         await waitForComplete(existing);
         await injectInto(existing);
         return existing;
@@ -97,9 +104,51 @@ export async function ensureManagedTab(
     managedTabId: id,
     managedWindowId: windowId ?? null,
   }));
+  await groupManagedTab(id, Date.now(), timezone);
   await waitForComplete(id);
   await injectInto(id);
   return id;
+}
+
+/** Title of the tab group that holds the managed tab: `GLF-` plus the local start time. */
+export function sessionGroupTitle(now: number, timezone: string): string {
+  const { hour, minute } = localParts(now, timezone);
+  return `${GROUP_PREFIX}${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+/**
+ * Puts the managed tab in its own purple tab group so the owner can tell it apart. Best effort:
+ * a failure here never stops the session.
+ */
+export async function groupManagedTab(tabId: number, now: number, timezone: string): Promise<void> {
+  try {
+    const groupId = await browser.tabs.group({ tabIds: tabId });
+    await browser.tabGroups.update(groupId, {
+      title: sessionGroupTitle(now, timezone),
+      color: 'purple',
+      collapsed: false,
+    });
+  } catch {
+    // Tab groups unavailable (or the tab vanished): the session works without one.
+  }
+}
+
+/**
+ * Closes the managed tab at the end of a session (a dedicated window closes with its only tab)
+ * and forgets it. Only a tab still on instagram.com is closed, so a stale id that now points to
+ * another of the owner's tabs is never touched.
+ */
+export async function closeManagedTab(timezone: string): Promise<void> {
+  const id = await managedTabId();
+  if (id === null) return;
+  // Forget first so the onRemoved listener does not treat this close as an interruption.
+  await forgetManagedTab(timezone);
+  try {
+    const tab = await browser.tabs.get(id);
+    if (tab.url?.startsWith(INSTAGRAM_ORIGIN)) await browser.tabs.remove(id);
+  } catch {
+    // Already closed.
+  }
 }
 
 export async function forgetManagedTab(timezone: string): Promise<void> {

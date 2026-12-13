@@ -66,7 +66,7 @@ docs/ARCHITECTURE.md  architecture, contracts, ASSUMPTIONs, risks, decisions
 - Never read, log or store cookies, `csrftoken`, `fb_dtsg`, `lsd`, `jazoest`, request headers or any auth material. The observer reads only `fb_api_req_friendly_name` and the whitelisted `variables` hint fields, nothing else.
 - Never persist raw payloads. Persist only parsed, normalized fields.
 - Never touch real Instagram from tests. While developing, real Instagram is only for the read-only research in "Building a new feature" below. Fixtures are synthetic; never put real accounts or real people's data in them.
-- Never add permissions beyond `storage`, `alarms`, `scripting`, optional `notifications`, and host `https://www.instagram.com/*`. No remote code, no CDN scripts, no `eval`.
+- Never add permissions beyond `storage`, `alarms`, `scripting`, `tabGroups` (title and color of the managed tab's group), optional `notifications`, and host `https://www.instagram.com/*`. No remote code, no CDN scripts, no `eval`.
 - Never exceed the hard caps (50 searches / 120 profile opens per day). Never add outreach features (DMs, follows, likes, comments).
 - Never inject UI into instagram.com.
 

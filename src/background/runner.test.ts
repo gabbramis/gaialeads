@@ -13,9 +13,13 @@ import { saveSettings } from '@/settings/store';
 import { makeProfile } from '@/test/factories';
 import { FakeInstagram, type FakeInstagramScript } from '@/test/fakeInstagram';
 import { SessionRunner } from './runner';
-import { ensureManagedTab, sendDriverCommand } from './tab';
+import { closeManagedTab, ensureManagedTab, sendDriverCommand } from './tab';
 
-vi.mock('./tab', () => ({ ensureManagedTab: vi.fn(), sendDriverCommand: vi.fn() }));
+vi.mock('./tab', () => ({
+  closeManagedTab: vi.fn(() => Promise.resolve()),
+  ensureManagedTab: vi.fn(),
+  sendDriverCommand: vi.fn(),
+}));
 
 const TZ = 'UTC';
 
@@ -108,6 +112,7 @@ async function runSession(
   expect(await runner.start(session, today)).toBe(true);
   await finished;
   expect(runner.isRunning()).toBe(false);
+  expect(closeManagedTab).toHaveBeenCalledWith(TZ);
   const record = await db.sessions.get(session.id);
   return { reason: record?.stopReason ?? null, fake };
 }
@@ -116,6 +121,7 @@ beforeEach(async () => {
   fakeBrowser.reset();
   vi.mocked(sendDriverCommand).mockReset();
   vi.mocked(ensureManagedTab).mockReset();
+  vi.mocked(closeManagedTab).mockClear();
   await Promise.all(db.tables.map((t) => t.clear()));
   const settings = defaultSettings();
   await saveSettings({
@@ -333,5 +339,6 @@ describe('SessionRunner', () => {
       stopReason: 'interrupted',
     });
     expect((await getState(now, TZ)).activeSession).toBeNull();
+    expect(closeManagedTab).toHaveBeenCalledWith(TZ);
   });
 });

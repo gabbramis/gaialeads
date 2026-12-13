@@ -11,7 +11,11 @@ import { loadSettings, saveSettings } from '@/settings/store';
 import { handleUiCommand, NEXT_ALARM, runner, wake } from './planner';
 import { ensureManagedTab } from './tab';
 
-vi.mock('./tab', () => ({ ensureManagedTab: vi.fn(), sendDriverCommand: vi.fn() }));
+vi.mock('./tab', () => ({
+  closeManagedTab: vi.fn(() => Promise.resolve()),
+  ensureManagedTab: vi.fn(),
+  sendDriverCommand: vi.fn(),
+}));
 
 const TZ = 'UTC';
 
