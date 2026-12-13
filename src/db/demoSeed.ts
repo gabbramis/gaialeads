@@ -6,6 +6,7 @@ import { LEAD_STATUSES, type LeadStatus, type ProfileSnapshot } from '@/core/typ
 import { defaultSettings, DEFAULT_LOCATIONS } from '@/settings/schema';
 import { db } from './index';
 import { buildLeadRecord } from './leadRecord';
+import { defaultState } from './repos/state';
 import type {
   CandidateRecord,
   EventRecord,
@@ -316,5 +317,10 @@ export async function seedDemoData(
       await db.quota.put(data.quota);
     },
   );
+  await db.state.put({
+    ...((await db.state.get('current')) ?? defaultState(now, timezone)),
+    rampStart: addDays(dateKeyOf(now, timezone), -10),
+    demoSeeded: true,
+  });
   return true;
 }
