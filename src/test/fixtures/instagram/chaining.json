@@ -1,0 +1,23 @@
+{
+  "data": {
+    "xdt_api__v1__discover__chaining": {
+      "users": [
+        {
+          "pk": "9000000101",
+          "username": "fixture_similar_uno",
+          "full_name": "Fixture Uñas | Malvín",
+          "is_verified": false,
+          "is_private": false
+        },
+        {
+          "id": 9000000102,
+          "username": "fixture_similar_dos",
+          "full_name": "Fixture Spa",
+          "is_verified": false,
+          "is_private": true
+        },
+        { "full_name": "missing ids" }
+      ]
+    }
+  }
+}

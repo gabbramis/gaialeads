@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CalendarClock, CirclePause, Play, Rocket } from 'lucide-react';
+import { CalendarClock, CirclePause, Play, Rocket, Square } from 'lucide-react';
 import { rampDay } from '@/core/scheduler';
 import { LEAD_STATUSES } from '@/core/types';
 import { db } from '@/db';
@@ -99,14 +99,25 @@ export function OverviewPage({ data, now }: { data: AppData; now: number }) {
                 <CirclePause /> Pausar
               </Button>
             )}
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={pending || status !== 'idle'}
-              onClick={() => void run({ type: 'runNow' })}
-            >
-              <Rocket /> Ejecutar una sesión ahora
-            </Button>
+            {status === 'running' ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={pending}
+                onClick={() => void run({ type: 'stopSession' })}
+              >
+                <Square /> Detener la sesión
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={pending || status !== 'idle'}
+                onClick={() => void run({ type: 'runNow' })}
+              >
+                <Rocket /> Ejecutar una sesión ahora
+              </Button>
+            )}
           </CardContent>
         </Card>
 

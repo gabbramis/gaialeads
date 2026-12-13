@@ -1,0 +1,20 @@
+{
+  "data": {
+    "xdt_api__v1__fbsearch__topsearch_connection": {
+      "users": [
+        { "position": 0, "user": { "pk": "9000000010", "username": "fixture_ok" } },
+        { "position": 1, "user": { "full_name": "no pk, no username" } },
+        { "position": 2 },
+        {
+          "position": 3,
+          "user": {
+            "pk": "9000000013",
+            "username": "fixture_ok_2",
+            "full_name": null,
+            "is_verified": null
+          }
+        }
+      ]
+    }
+  }
+}

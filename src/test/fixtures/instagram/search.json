@@ -1,0 +1,45 @@
+{
+  "data": {
+    "xdt_api__v1__fbsearch__topsearch_connection": {
+      "users": [
+        {
+          "position": 0,
+          "user": {
+            "pk": "9000000001",
+            "id": "9000000001",
+            "username": "fixture_pelu_pocitos",
+            "full_name": "Fixture Pelu | Peluquería | Pocitos",
+            "is_verified": false,
+            "search_social_context": "2,345 followers",
+            "profile_pic_url": "https://example.com/a.jpg",
+            "friendship_status": { "following": false }
+          }
+        },
+        {
+          "position": 1,
+          "user": {
+            "pk": 9000000002,
+            "username": "fixture_barber_centro",
+            "full_name": "Fixture Barber · Centro de Montevideo",
+            "is_verified": false,
+            "search_social_context": "Followed by fixture_friend"
+          }
+        },
+        {
+          "position": 2,
+          "user": {
+            "pk": "9000000003",
+            "username": "fixture_marca_grande",
+            "full_name": "Fixture Marca Oficial",
+            "is_verified": true,
+            "search_social_context": "1.2M followers"
+          }
+        }
+      ],
+      "hashtags": [{ "position": 3, "hashtag": { "name": "fixturehashtag" } }],
+      "places": [],
+      "rank_token": "fixture-rank-token"
+    }
+  },
+  "extensions": { "is_final": true }
+}

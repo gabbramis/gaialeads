@@ -49,10 +49,10 @@ Both scripts are injected only into the single tab the extension manages (`scrip
 
 Defined in `src/messaging/protocol.ts` (zod-validated at every boundary).
 
-- **Observer → content** (`window.postMessage`, `{ __gaia: 'capture', capture }`): `Capture = { operation: 'search' | 'profile' | 'chaining' | 'timeline', ok: boolean, status: number, hints: { query?, userId?, username?, targetId? }, data?: normalized, missingPaths?: string[], graphqlErrors?: boolean, capturedAt }`.
+- **Observer → content** (`window.postMessage` to the page's own origin, `{ __gaia: 'gaia-lead-finder/capture', capture }`): `Capture = { operation: 'search' | 'profile' | 'chaining' | 'timeline', ok: boolean, status: number, hints: { query?, userId?, username?, targetId? }, data?: normalized, missingPaths?: string[], graphqlErrors?: boolean, capturedAt }`.
 - **Content → background** (`runtime.sendMessage`): `{ type: 'capture', capture }`, `{ type: 'blockSignal', reason }`, `{ type: 'contentReady', url }`.
 - **Background → content** (`tabs.sendMessage`): `{ type: 'driver', command }` where `command` is one of `probe`, `openSearch`, `clearSearch`, `typeChar {char}`, `clickResult {username}`, `back`, `scroll {dy}`, `expandChaining`. Response: `DriverResult = { ok: true, ... } | { ok: false, failure: DriverFailure }`.
-- **UI → background** (`runtime.sendMessage`): `pause`, `resume`, `runNow`, `resetRamp`, `clearAllData`, `replanToday`, `importBackup`. Response `{ ok, error? }`.
+- **UI → background** (`runtime.sendMessage`, `{ channel: 'ui', command }`, accepted only from extension pages): `pause`, `resume`, `runNow`, `stopSession`, `resetRamp`, `clearData`, `settingsChanged` (re-plans the rest of today). Backup import runs in the dashboard itself against Dexie. Response `{ ok, error? }`.
 
 Typing is driven one character per message from the background so that keystroke timing is not subject to timer throttling in a hidden tab.
 
@@ -138,6 +138,21 @@ All of this is **ASSUMPTION** (observed 2026-12-13, unverified by automated test
 - **ASSUMPTION — block UI.** Login redirects go to `/accounts/login`, checkpoints to `/challenge/`, and blocks show a dialog with texts such as "Action Blocked", "Try Again Later", "Acción bloqueada", "Vuelve a intentarlo más tarde" (all in `selectors.ts`).
 - **ASSUMPTION — background tab.** Instagram keeps issuing XHRs and React keeps rendering when the managed tab is hidden. The driver avoids page timers for pacing. If this proves unreliable, set "Modo de pestaña" to "Ventana dedicada" (a separate, minimized window; trade-off: an extra window in the taskbar, and minimized windows are also hidden, so it mostly helps by isolating the tab from the user's browsing).
 
+### Session runner (background)
+
+`src/background/runner.ts` runs one session at a time:
+
+1. **Preflight**: reuse or open the managed tab (`tabMode`: background tab or separate window), inject both scripts, `probe` the page. Logged out / challenge / blocked dialog stop the session with the matching block reason.
+2. **Loop**: `decideNextAction` (core) picks `openProfile` (pending candidates first, while results are fresh), `search`, or a typed stop. After each step: driver-failure streak, parse-failure rate, checkpoint to `state.activeSession`, optional small scroll, 6–20 s pause (10% chance of 30–90 s).
+3. **Search**: next query by rotation → open search → clear → type one char at a time → wait for the search capture whose `variables.data.query` equals the typed text (fallback: latest search capture). Counts one search. Results are triaged into `candidates`.
+4. **Open profile**: click the result if it is on screen; otherwise type the username into the search box and click it. Either way it counts as **one profile open** (the username lookup is part of opening it, not a query search). Wait for the profile capture (matched by pk/username), dwell 3–10 s, maybe scroll (timeline), score, upsert, `back`.
+5. **Snowball**: for qualified leads with score ≥ `snowballMinScore` and depth < `snowballDepth`, open "similar accounts" (counts as one profile open) and triage those users with `source.type = 'chaining'`.
+6. **Finish**: session record, plan status, event log, kill-switch escalation for block reasons, optional notification, then the planner re-arms the next alarm.
+
+Block signals: HTTP 401/403/429 or GraphQL `errors` on a whitelisted operation, login/challenge URLs, "action blocked" dialogs, 3 consecutive zero-result searches, parse-failure rate > 50% (after 4 captures). Non-block stops: 3 consecutive driver failures (`driver_error`), tab closed (`tab_unavailable`), user pause/stop, window end, time or actions done, quota reached.
+
+MV3 lifecycle: a 20 s keepalive (`runtime.getPlatformInfo`) runs during sessions; a 1-minute watchdog alarm wakes the planner, which resumes a checkpointed session after a worker restart (if still inside its deadline and window) or closes it as `interrupted`.
+
 ## 8. Risks
 
 - **Instagram Terms of Use.** Automated access and data collection may violate Instagram's terms even at low volume and only on public business profiles. The owner accepts this risk; the design minimizes footprint (human pacing, hard caps, no outreach, stop on any block signal).
@@ -150,7 +165,8 @@ All of this is **ASSUMPTION** (observed 2026-12-13, unverified by automated test
 ## 9. Open questions
 
 - Does a profile opened via SPA navigation always fire `PolarisProfilePageContentQuery`, or is it sometimes served from the Relay cache (then the runner records `profile_not_captured`)?
-- Does the search box survive `history.back()` from a profile, or must it be reopened every time (current behavior: reopen)?
+- Does the search box survive `history.back()` from a profile, or must it be reopened every time (current behavior: try clicking the result first, then reopen search and type the username)?
+- Should the username lookup used to open a candidate count against the search cap? Current decision: it counts as a profile open (see section 7).
 - Exact selector for the "similar accounts" button in Spanish and English UIs.
 - Does Instagram behave reliably in a hidden tab for 25-minute sessions?
 - Is `latest_reel_media` (stories) a good enough activity proxy when the timeline cannot be parsed?
@@ -165,3 +181,8 @@ All of this is **ASSUMPTION** (observed 2026-12-13, unverified by automated test
 - **2026-12-13** — Kill-switch level decays by one after 7 days without block events; manual resume from "disabled" keeps level 2.
 - **2026-12-13** — Added an `opStats` table (not in the original brief) for the diagnostics page.
 - **2026-12-13** — TypeScript pinned to 6.0 because typescript-eslint does not support 7.x yet.
+- **2026-12-13** — TanStack Table pinned to v8: v9 changed the API that the shadcn data-table pattern relies on.
+- **2026-12-13** — "Run a session now" respects the time window, the user pause and the kill switch; it is just an extra session in today's plan.
+- **2026-12-13** — Added `user_stopped` stop reason for the dashboard "stop session" button (not a block signal).
+- **2026-12-13** — Optional fields missing from an otherwise usable response are recorded as "soft" missing paths in diagnostics without counting as parse failures.
+- **2026-12-13** — Driver DOM code and the runner have no automated end-to-end tests (no DOM or IndexedDB test environment in the dependency set); core decisions they rely on are table-tested. Candidates for later: `happy-dom` and `fake-indexeddb`.

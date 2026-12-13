@@ -254,3 +254,26 @@ export function scrollDelta(rng: Rng): number {
   const px = randomInt(rng, 120, 520);
   return chance(rng, 0.2) ? -px : px;
 }
+
+/**
+ * Applies a fresh plan (after a settings change) to today's persisted plan. Sessions that already
+ * ran, were skipped or are running are kept; only future planned sessions are replaced, and new
+ * ones never overlap a kept session. A day off stays a day off.
+ */
+export function mergeReplan(old: DayPlan, fresh: DayPlan): DayPlan {
+  if (old.dayOff) return { ...old, quota: fresh.quota };
+  const kept = old.sessions.filter((s) => s.status !== 'planned');
+  const keptEnd = kept.reduce((max, s) => Math.max(max, s.start + s.durationMs), 0);
+  const added = fresh.dayOff ? [] : fresh.sessions.filter((s) => s.start >= keptEnd);
+  return {
+    ...old,
+    quota: fresh.quota,
+    sessions: [...kept, ...added].sort((a, b) => a.start - b.start),
+  };
+}
+
+/** When the background should wake next: the next planned start, else the next day plus jitter. */
+export function nextWakeAt(nextStartAt: number | null, nextDayStart: number, rng: Rng): number {
+  if (nextStartAt !== null) return nextStartAt;
+  return nextDayStart + randomInt(rng, 1, 20) * MINUTE_MS;
+}

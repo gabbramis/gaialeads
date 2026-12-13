@@ -5,6 +5,7 @@ export type StopReason =
   | 'quota_reached'
   | 'no_queries_available'
   | 'user_paused'
+  | 'user_stopped'
   | 'outside_window'
   | 'killswitch_active'
   | 'tab_unavailable'

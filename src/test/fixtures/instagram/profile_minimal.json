@@ -1,0 +1,13 @@
+{
+  "data": {
+    "user": {
+      "id": 9000000020,
+      "username": "fixture_minimal",
+      "full_name": null,
+      "biography": null,
+      "follower_count": null,
+      "category": "",
+      "latest_reel_media": 0
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "data": {
+    "xdt_api__v1__feed__user_timeline_graphql_connection": {
+      "edges": [
+        {
+          "node": {
+            "taken_at": 1796900000,
+            "user": { "username": "fixture_pelu_pocitos" },
+            "code": "FIXTURE1"
+          }
+        },
+        { "node": { "taken_at": 1796000000, "user": { "username": "fixture_pelu_pocitos" } } },
+        { "node": { "taken_at": 1795000000 } }
+      ],
+      "page_info": { "has_next_page": true }
+    }
+  }
+}

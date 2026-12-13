@@ -17,7 +17,9 @@ function emptyStats(operation: CaptureOperation): OpStatsRecord {
 }
 
 export type CaptureOutcome =
-  { kind: 'success' } | { kind: 'parseFailure'; missingPaths: string[] } | { kind: 'httpError' };
+  | { kind: 'success'; missingPaths?: string[] }
+  | { kind: 'parseFailure'; missingPaths: string[] }
+  | { kind: 'httpError' };
 
 /** Updates per-operation diagnostics. Stores missing field paths only, never payload content. */
 export async function recordCaptureOutcome(
@@ -31,6 +33,8 @@ export async function recordCaptureOutcome(
     if (outcome.kind === 'success') {
       s.successes++;
       s.lastSuccessAt = now;
+      // Soft misses: optional fields absent from an otherwise usable response.
+      if (outcome.missingPaths?.length) s.lastMissingPaths = outcome.missingPaths.slice(0, 20);
     } else if (outcome.kind === 'parseFailure') {
       s.parseFailures++;
       s.lastFailureAt = now;

@@ -1,0 +1,40 @@
+{
+  "data": {
+    "user": {
+      "pk": "9000000001",
+      "id": "9000000001",
+      "username": "fixture_pelu_pocitos",
+      "full_name": "Fixture Pelu | Peluquería | Pocitos",
+      "biography": "Cortes, color y peinados ✂️\nTurnos por WhatsApp 📲 099 000 001\n📍 Pocitos, Montevideo",
+      "biography_with_entities": { "entities": [] },
+      "bio_links": [
+        {
+          "url": "https://linktr.ee/fixture_pelu",
+          "lynx_url": "https://l.instagram.com/?u=https%3A%2F%2Flinktr.ee%2Ffixture_pelu",
+          "title": "Reservas",
+          "link_type": "external"
+        }
+      ],
+      "external_url": "https://linktr.ee/fixture_pelu",
+      "external_lynx_url": "https://l.instagram.com/?u=https%3A%2F%2Flinktr.ee%2Ffixture_pelu",
+      "follower_count": 2345,
+      "following_count": 410,
+      "media_count": 35,
+      "is_business": true,
+      "is_professional_account": null,
+      "category": "Hair Salon",
+      "should_show_category": true,
+      "city_name": "Montevideo",
+      "address_street": "",
+      "zip": "",
+      "account_type": 2,
+      "is_private": false,
+      "is_verified": false,
+      "latest_reel_media": 1797000000,
+      "has_chaining": true,
+      "friendship_status": { "following": false },
+      "some_future_field": { "nested": [1, 2, 3] }
+    }
+  },
+  "extensions": { "is_final": true }
+}

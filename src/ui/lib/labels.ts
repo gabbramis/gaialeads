@@ -66,6 +66,7 @@ export const STOP_REASON_LABEL: Record<StopReason, string> = {
   quota_reached: 'Cupo diario alcanzado',
   no_queries_available: 'Sin búsquedas disponibles',
   user_paused: 'Pausado por el usuario',
+  user_stopped: 'Detenida por el usuario',
   outside_window: 'Fuera del horario',
   killswitch_active: 'Freno de seguridad activo',
   tab_unavailable: 'Pestaña de Instagram no disponible',
