@@ -17,6 +17,7 @@ import { logEvent } from '@/db/repos/events';
 import { HARD_CAPS, settingsSchema, type Settings, type SettingsInput } from '@/settings/schema';
 import { loadSettings, resetSettings, saveSettings } from '@/settings/store';
 import { ConfirmDialog } from '@/ui/components/ConfirmDialog';
+import { NotificationsCard } from '@/ui/components/NotificationsCard';
 import { ListField, NumberField, SwitchField, TextField } from '@/ui/components/SettingsFields';
 import { useCommand } from '@/ui/components/useCommand';
 import { Button } from '@/ui/components/ui/button';
@@ -448,6 +449,7 @@ export function SettingsPage({ data }: { data: AppData }) {
   return (
     <div className="space-y-4">
       <ActionsCard data={data} />
+      <NotificationsCard />
       <SettingsForm settings={data.settings} />
     </div>
   );

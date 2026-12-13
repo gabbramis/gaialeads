@@ -22,15 +22,15 @@ export function looksLikeBlockedDialog(text: string): boolean {
   return BLOCKED_DIALOG_TEXTS.some((fragment) => t.includes(fragment));
 }
 
-/** HTTP statuses on a whitelisted operation that indicate rate limiting or a lost session. */
-export const BLOCKING_HTTP_STATUSES: readonly number[] = [401, 403, 429];
-
-/** Block signal carried by a capture itself (HTTP status or GraphQL errors), if any. */
+/**
+ * Block signal carried by a capture itself: any non-200 status (aborted requests, status 0, never
+ * reach here) or a GraphQL `errors` field on a whitelisted operation.
+ */
 export function blockReasonForCapture(capture: {
   status: number;
   graphqlErrors?: boolean;
 }): 'blocked_http' | 'graphql_errors' | null {
-  if (BLOCKING_HTTP_STATUSES.includes(capture.status)) return 'blocked_http';
+  if (capture.status !== 200) return 'blocked_http';
   if (capture.graphqlErrors) return 'graphql_errors';
   return null;
 }

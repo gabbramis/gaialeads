@@ -31,7 +31,8 @@ describe('blockReasonForCapture', () => {
     [{ status: 429 }, 'blocked_http'],
     [{ status: 401 }, 'blocked_http'],
     [{ status: 403 }, 'blocked_http'],
-    [{ status: 500 }, null],
+    [{ status: 500 }, 'blocked_http'],
+    [{ status: 302 }, 'blocked_http'],
     [{ status: 200 }, null],
     [{ status: 200, graphqlErrors: true }, 'graphql_errors'],
   ] as const)('%o -> %s', (capture, expected) => {

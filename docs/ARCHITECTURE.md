@@ -149,7 +149,7 @@ All of this is **ASSUMPTION** (observed 2026-12-13, unverified by automated test
 5. **Snowball**: for qualified leads with score ≥ `snowballMinScore` and depth < `snowballDepth`, open "similar accounts" (counts as one profile open) and triage those users with `source.type = 'chaining'`.
 6. **Finish**: session record, plan status, event log, kill-switch escalation for block reasons, optional notification, then the planner re-arms the next alarm.
 
-Block signals: HTTP 401/403/429 or GraphQL `errors` on a whitelisted operation, login/challenge URLs, "action blocked" dialogs, 3 consecutive zero-result searches, parse-failure rate > 50% (after 4 captures). Non-block stops: 3 consecutive driver failures (`driver_error`), tab closed (`tab_unavailable`), user pause/stop, window end, time or actions done, quota reached.
+Block signals: any non-200 status or a GraphQL `errors` field on a whitelisted operation (aborted requests with status 0 are ignored by the observer), login/challenge URLs, "action blocked" dialogs, 3 consecutive zero-result searches, parse-failure rate > 50% (after 4 captures). Non-block stops: 3 consecutive driver failures (`driver_error`), tab closed (`tab_unavailable`), user pause/stop, window end, time or actions done, quota reached.
 
 MV3 lifecycle: a 20 s keepalive (`runtime.getPlatformInfo`) runs during sessions; a 1-minute watchdog alarm wakes the planner, which resumes a checkpointed session after a worker restart (if still inside its deadline and window) or closes it as `interrupted`.
 
@@ -160,6 +160,7 @@ MV3 lifecycle: a 20 s keepalive (`runtime.getPlatformInfo`) runs during sessions
 - **Fragility.** The internal API and DOM change often. All of it sits behind `src/adapters/instagram` with defensive parsing and per-operation diagnostics.
 - **MV3 lifecycle.** The service worker can be killed at any time. Plans and session checkpoints are persisted; a watchdog alarm resumes running sessions; missed sessions are skipped.
 - **Background-tab behavior.** Hidden tabs throttle timers and may defer rendering (see the ASSUMPTION above).
+- **Untrusted page messages.** Any script on instagram.com can `postMessage` a fake capture. The content script validates every message with zod, the background accepts captures only from the managed tab during a session, and captures only feed leads (no code paths, no permissions). Worst case: a junk lead row.
 - **Data quality.** Uruguay detection and keyword matching are heuristics; false positives and negatives are expected.
 
 ## 9. Open questions
