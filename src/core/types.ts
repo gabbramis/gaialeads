@@ -69,3 +69,20 @@ export const LEAD_STATUSES: readonly LeadStatus[] = [
   'discarded',
   'won',
 ];
+
+/** Whitelisted Instagram operations (names are ours, not Instagram's). */
+export type CaptureOperation = 'search' | 'profile' | 'chaining' | 'timeline';
+export const CAPTURE_OPERATIONS: readonly CaptureOperation[] = [
+  'search',
+  'profile',
+  'chaining',
+  'timeline',
+];
+
+export interface LeadSource {
+  type: 'search' | 'chaining';
+  query?: string;
+  fromPk?: string;
+  /** 0 for search results, n for accounts reached through n chaining expansions. */
+  depth: number;
+}
