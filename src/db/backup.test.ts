@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createSeededRng } from '@/core/rng';
 import { BACKUP_FORMAT, BACKUP_VERSION, parseBackup } from './backup';
-import { generateDemoData } from './demoSeed';
+import { generateSyntheticData } from '@/test/syntheticData';
 
 const NOW = Date.UTC(2026, 11, 13, 16);
 
 describe('parseBackup', () => {
   it('accepts a round-tripped export', () => {
-    const data = generateDemoData(createSeededRng(3), NOW, 'America/Montevideo', 10);
+    const data = generateSyntheticData(createSeededRng(3), NOW, 'America/Montevideo', 10);
     const json = JSON.stringify({
       format: BACKUP_FORMAT,
       version: BACKUP_VERSION,
@@ -48,7 +48,7 @@ describe('parseBackup', () => {
         leads: [
           {
             pk: '1',
-            username: 'demo_x',
+            username: 'fake_x',
             score: 60,
             qualified: true,
             source: { type: 'search', depth: 0 },

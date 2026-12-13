@@ -4,7 +4,7 @@ import { loadSettings, saveSettings } from '@/settings/store';
 import { logEvent } from './repos/events';
 import { updateState } from './repos/state';
 
-/** State changes shared by the background command handlers and the demo-mode UI fallback. */
+/** State changes used by the background command handlers. */
 
 export async function setUserPaused(paused: boolean, now = Date.now()): Promise<void> {
   const settings = await loadSettings();

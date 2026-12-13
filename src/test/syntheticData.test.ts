@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { createSeededRng } from '@/core/rng';
 import { HARD_CAPS } from '@/settings/schema';
-import { generateDemoData } from './demoSeed';
+import { generateSyntheticData } from './syntheticData';
 
 const NOW = Date.UTC(2026, 11, 13, 16);
 
-describe('generateDemoData', () => {
-  const data = generateDemoData(createSeededRng(1), NOW, 'America/Montevideo');
+describe('generateSyntheticData', () => {
+  const data = generateSyntheticData(createSeededRng(1), NOW, 'America/Montevideo');
 
   it('only produces obviously fake accounts', () => {
     for (const lead of data.leads) {
-      expect(lead.username.startsWith('demo_')).toBe(true);
+      expect(lead.username.startsWith('fake_')).toBe(true);
       for (const email of lead.emails) expect(email.endsWith('.example')).toBe(true);
       if (lead.externalUrl && !lead.externalUrl.includes('linktr.ee')) {
         expect(lead.externalUrl).toMatch(/\.example$/);

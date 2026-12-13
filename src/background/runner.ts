@@ -39,7 +39,6 @@ import { isKnownLead, upsertLead } from '@/db/repos/leads';
 import { getQuota, incrementQuota } from '@/db/repos/quota';
 import { getState, updateState } from '@/db/repos/state';
 import type { ActiveSessionCheckpoint, SessionOutcome } from '@/db/schema';
-import { isDemoMode } from '@/env';
 import type { Capture, DriverCommand, DriverResult } from '@/messaging/protocol';
 import { HARD_CAPS, type Settings } from '@/settings/schema';
 import { loadSettings } from '@/settings/store';
@@ -138,7 +137,7 @@ export class SessionRunner {
     planDate: DateKey,
     resume: ActiveSessionCheckpoint | null = null,
   ): Promise<boolean> {
-    if (this.active || isDemoMode()) return false;
+    if (this.active) return false;
     const settings = await loadSettings();
     const tz = settings.schedule.timezone;
     const now = Date.now();
@@ -364,7 +363,6 @@ export class SessionRunner {
         settings.schedule.windowStart,
         settings.schedule.windowEnd,
       ),
-      demoMode: isDemoMode(),
     };
   }
 

@@ -13,7 +13,6 @@ export interface DecisionContext {
   paused: boolean;
   killSwitch: KillSwitchCheck;
   withinWindow: boolean;
-  demoMode: boolean;
 }
 
 export type NextAction =
@@ -24,7 +23,6 @@ export type NextAction =
  * candidates are opened before new searches, so search results are used while still fresh.
  */
 export function decideNextAction(ctx: DecisionContext): NextAction {
-  if (ctx.demoMode) return { kind: 'stop', reason: 'demo_mode' };
   if (ctx.paused) return { kind: 'stop', reason: 'user_paused' };
   if (!ctx.killSwitch.ok) return { kind: 'stop', reason: 'killswitch_active' };
   if (!ctx.withinWindow) return { kind: 'stop', reason: 'outside_window' };

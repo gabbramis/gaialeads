@@ -42,9 +42,7 @@
   },
   "scripts": {
     "dev": "wxt",
-    "dev:demo": "wxt --mode demo",
     "build": "wxt build",
-    "build:demo": "wxt build --mode demo",
     "zip": "wxt zip",
     "postinstall": "wxt prepare",
     "typecheck": "tsc --noEmit",

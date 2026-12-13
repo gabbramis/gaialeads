@@ -11,7 +11,6 @@ export type StopReason =
   | 'tab_unavailable'
   | 'driver_error'
   | 'interrupted'
-  | 'demo_mode'
   // Block / failure signals (escalate the kill switch):
   | 'blocked_http'
   | 'graphql_errors'

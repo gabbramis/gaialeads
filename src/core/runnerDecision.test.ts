@@ -13,7 +13,6 @@ const base: DecisionContext = {
   paused: false,
   killSwitch: { ok: true },
   withinWindow: true,
-  demoMode: false,
 };
 
 describe('decideNextAction', () => {
@@ -21,7 +20,6 @@ describe('decideNextAction', () => {
     ['search when nothing pending', {}, 'search'],
     ['open pending first', { pendingCandidates: 2 }, 'openProfile'],
     ['search when profile quota is out', { pendingCandidates: 2, profilesLeft: 0 }, 'search'],
-    ['demo', { demoMode: true }, 'stop:demo_mode'],
     ['paused', { paused: true }, 'stop:user_paused'],
     ['kill switch', { killSwitch: { ok: false, mode: 'disabled' } }, 'stop:killswitch_active'],
     ['window', { withinWindow: false }, 'stop:outside_window'],

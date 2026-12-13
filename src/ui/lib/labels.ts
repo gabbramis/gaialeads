@@ -72,7 +72,6 @@ export const STOP_REASON_LABEL: Record<StopReason, string> = {
   tab_unavailable: 'Pestaña de Instagram no disponible',
   driver_error: 'Errores repetidos al manejar la página',
   interrupted: 'Interrumpida',
-  demo_mode: 'Modo demo',
   blocked_http: 'Respuesta HTTP de error',
   graphql_errors: 'Errores de GraphQL',
   login_required: 'Sesión de Instagram cerrada',

@@ -25,12 +25,12 @@ function lead(
 }
 
 const leads = [
-  lead({ pk: '1', username: 'demo_uno', city: 'Pocitos' }),
+  lead({ pk: '1', username: 'fake_uno', city: 'Pocitos' }),
   lead(
-    { pk: '2', username: 'demo_dos', city: 'Carrasco', followers: 9000 },
+    { pk: '2', username: 'fake_dos', city: 'Carrasco', followers: 9000 },
     { status: 'contacted', notes: 'llamar lunes' },
   ),
-  lead({ pk: '3', username: 'demo_tres', isPrivate: true }),
+  lead({ pk: '3', username: 'fake_tres', isPrivate: true }),
 ];
 
 describe('filterLeads', () => {

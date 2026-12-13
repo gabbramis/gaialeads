@@ -12,7 +12,6 @@ export function defaultState(now: number, timezone: string): StateRecord {
     activeSession: null,
     managedTabId: null,
     managedWindowId: null,
-    demoSeeded: false,
   };
 }
 

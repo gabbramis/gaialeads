@@ -1,13 +1,11 @@
 import { CirclePause, LayoutDashboard, Play, Rocket } from 'lucide-react';
 import { HARD_CAPS } from '@/settings/schema';
-import { isDemoMode } from '@/env';
 import { QuotaBar } from '@/ui/components/QuotaBar';
 import { StatusBanner } from '@/ui/components/StatusBanner';
 import { StatusPill } from '@/ui/components/StatusPill';
 import { useCommand } from '@/ui/components/useCommand';
 import { Button } from '@/ui/components/ui/button';
 import { useAppData } from '@/ui/hooks/useAppData';
-import { useDemoSeed } from '@/ui/hooks/useDemoSeed';
 import { useNow } from '@/ui/hooks/useNow';
 import { useSystemTheme } from '@/ui/hooks/useSystemTheme';
 import { openDashboard } from '@/ui/lib/commands';
@@ -17,7 +15,6 @@ export function PopupApp() {
   useSystemTheme();
   const now = useNow(10_000);
   const data = useAppData(now);
-  useDemoSeed(data?.settings.schedule.timezone);
   const { run, pending, error } = useCommand();
   if (!data) return <div className="w-80 p-4 text-sm">Cargando…</div>;
 
@@ -33,7 +30,6 @@ export function PopupApp() {
         <span className="font-semibold">Gaia Lead Finder</span>
         <StatusPill status={status} />
       </div>
-      {isDemoMode() && <p className="text-muted-foreground text-xs">Modo demo · datos ficticios</p>}
       <StatusBanner
         status={data.status}
         killSwitch={data.state?.killSwitch ?? null}

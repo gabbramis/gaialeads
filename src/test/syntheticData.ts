@@ -1,12 +1,10 @@
-import { chance, createSeededRng, randomId, randomInt, type Rng } from '@/core/rng';
+import { chance, randomId, randomInt, type Rng } from '@/core/rng';
 import { planDay, reconcilePlan, type DayPlan } from '@/core/scheduler';
 import { scoreProfile } from '@/core/scoring';
 import { addDays, dateKeyOf, DAY_MS, HOUR_MS, MINUTE_MS } from '@/core/time';
 import { LEAD_STATUSES, type LeadStatus, type ProfileSnapshot } from '@/core/types';
 import { defaultSettings, DEFAULT_LOCATIONS } from '@/settings/schema';
-import { db } from './index';
-import { buildLeadRecord } from './leadRecord';
-import { defaultState } from './repos/state';
+import { buildLeadRecord } from '@/db/leadRecord';
 import type {
   CandidateRecord,
   EventRecord,
@@ -15,10 +13,10 @@ import type {
   QueryRecord,
   QuotaRecord,
   SessionRecord,
-} from './schema';
+} from '@/db/schema';
 
 /**
- * Synthetic demo data. Every name is invented, every username starts with "demo_", every email
+ * Synthetic synthetic data. Every name is invented, every username starts with "fake_", every email
  * and website uses the reserved ".example" TLD.
  */
 const NAMES = [
@@ -64,7 +62,7 @@ function slug(s: string): string {
     .replace(/[^a-z0-9]+/g, '');
 }
 
-export function makeDemoProfile(rng: Rng, index: number, now: number): ProfileSnapshot {
+export function makeSyntheticProfile(rng: Rng, index: number, now: number): ProfileSnapshot {
   const name = pick(rng, NAMES);
   const type = pick(rng, TYPES);
   const area = pick(rng, DEFAULT_LOCATIONS);
@@ -85,14 +83,14 @@ export function makeDemoProfile(rng: Rng, index: number, now: number): ProfileSn
     chance(rng, 0.06) ? '2 sucursales' : '',
   ].filter(Boolean);
   return {
-    pk: `demo${100000 + index}`,
-    username: `demo_${slug(name)}_${type.slug}${index}`,
+    pk: `synthetic${100000 + index}`,
+    username: `fake_${slug(name)}_${type.slug}${index}`,
     fullName: `${name} | ${type.label} | ${area}`,
     biography: bioLines.join('\n'),
     externalUrl: hasWebsite
       ? `https://${slug(name)}${index}.example`
       : aggregator
-        ? `https://linktr.ee/demo_${slug(name)}${index}`
+        ? `https://linktr.ee/fake_${slug(name)}${index}`
         : null,
     bioLinks: [],
     followers: Math.round(Math.exp(5 + rng() * 5)),
@@ -109,7 +107,7 @@ export function makeDemoProfile(rng: Rng, index: number, now: number): ProfileSn
   };
 }
 
-export interface DemoData {
+export interface SyntheticData {
   leads: LeadRecord[];
   candidates: CandidateRecord[];
   queries: QueryRecord[];
@@ -120,7 +118,12 @@ export interface DemoData {
   quota: QuotaRecord;
 }
 
-export function generateDemoData(rng: Rng, now: number, timezone: string, count = 80): DemoData {
+export function generateSyntheticData(
+  rng: Rng,
+  now: number,
+  timezone: string,
+  count = 80,
+): SyntheticData {
   const settings = defaultSettings();
   const today = dateKeyOf(now, timezone);
   const queries: QueryRecord[] = [];
@@ -138,7 +141,7 @@ export function generateDemoData(rng: Rng, now: number, timezone: string, count 
   }
   const leads: LeadRecord[] = [];
   for (let i = 0; i < count; i++) {
-    const profile = makeDemoProfile(rng, i, now);
+    const profile = makeSyntheticProfile(rng, i, now);
     const fetchedAt = now - randomInt(rng, 0, 20 * 24) * HOUR_MS;
     const score = scoreProfile(profile, null, settings, fetchedAt);
     const query = pick(rng, queries);
@@ -146,7 +149,7 @@ export function generateDemoData(rng: Rng, now: number, timezone: string, count 
       ? { type: 'search' as const, query: query.text, depth: 0 }
       : {
           type: 'chaining' as const,
-          fromPk: `demo${100000 + randomInt(rng, 0, count - 1)}`,
+          fromPk: `synthetic${100000 + randomInt(rng, 0, count - 1)}`,
           depth: 1,
         };
     const lead = buildLeadRecord(profile, score, source, undefined, fetchedAt);
@@ -159,7 +162,7 @@ export function generateDemoData(rng: Rng, now: number, timezone: string, count 
     leads.push(lead);
   }
   const candidates: CandidateRecord[] = Array.from({ length: 15 }, (_, i) => {
-    const profile = makeDemoProfile(rng, 500 + i, now);
+    const profile = makeSyntheticProfile(rng, 500 + i, now);
     const skipped = chance(rng, 0.5);
     return {
       pk: profile.pk,
@@ -205,7 +208,7 @@ export function generateDemoData(rng: Rng, now: number, timezone: string, count 
       const start = now - d * DAY_MS + randomInt(rng, 0, 10) * HOUR_MS;
       const doneActions = randomInt(rng, 6, 18);
       sessions.push({
-        id: randomId(rng, 's_demo_'),
+        id: randomId(rng, 's_fake_'),
         kind: 'scheduled',
         date: dateKeyOf(start, timezone),
         plannedStart: start,
@@ -227,25 +230,25 @@ export function generateDemoData(rng: Rng, now: number, timezone: string, count 
       ts: now - 3 * DAY_MS,
       level: 'info',
       code: 'installed',
-      message: 'Extensión instalada (demo).',
+      message: 'Extensión instalada (synthetic).',
     },
     {
       ts: now - 2 * DAY_MS,
       level: 'warn',
       code: 'driver_failure',
-      message: 'No se encontró el resultado en la búsqueda (demo).',
+      message: 'No se encontró el resultado en la búsqueda (synthetic).',
     },
     {
       ts: now - DAY_MS,
       level: 'info',
       code: 'session_end',
-      message: 'Sesión terminada: actions_done (demo).',
+      message: 'Sesión terminada: actions_done (synthetic).',
     },
     {
       ts: now - 2 * HOUR_MS,
       level: 'info',
       code: 'plan_created',
-      message: 'Plan del día creado (demo).',
+      message: 'Plan del día creado (synthetic).',
     },
   ];
 
@@ -293,34 +296,4 @@ export function generateDemoData(rng: Rng, now: number, timezone: string, count 
   ];
 
   return { leads, candidates, queries, sessions, events, opStats, plan, quota };
-}
-
-/** Seeds the DB with demo data if it has no leads yet. */
-export async function seedDemoData(
-  timezone: string,
-  now = Date.now(),
-  seed = 20261213,
-): Promise<boolean> {
-  if ((await db.leads.count()) > 0) return false;
-  const data = generateDemoData(createSeededRng(seed), now, timezone);
-  await db.transaction(
-    'rw',
-    [db.leads, db.candidates, db.queries, db.sessions, db.events, db.opStats, db.plan, db.quota],
-    async () => {
-      await db.leads.bulkPut(data.leads);
-      await db.candidates.bulkPut(data.candidates);
-      await db.queries.bulkPut(data.queries);
-      await db.sessions.bulkPut(data.sessions);
-      await db.events.bulkAdd(data.events);
-      await db.opStats.bulkPut(data.opStats);
-      await db.plan.put(data.plan);
-      await db.quota.put(data.quota);
-    },
-  );
-  await db.state.put({
-    ...((await db.state.get('current')) ?? defaultState(now, timezone)),
-    rampStart: addDays(dateKeyOf(now, timezone), -10),
-    demoSeeded: true,
-  });
-  return true;
 }

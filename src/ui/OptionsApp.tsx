@@ -1,12 +1,9 @@
 import { Activity, FileText, LayoutDashboard, Settings2, Stethoscope, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { LEAD_STATUSES, type LeadStatus } from '@/core/types';
-import { isDemoMode } from '@/env';
 import { StatusPill } from '@/ui/components/StatusPill';
-import { Badge } from '@/ui/components/ui/badge';
 import { TooltipProvider } from '@/ui/components/ui/tooltip';
 import { useAppData } from '@/ui/hooks/useAppData';
-import { useDemoSeed } from '@/ui/hooks/useDemoSeed';
 import { useHashRoute } from '@/ui/hooks/useHashRoute';
 import { useNow } from '@/ui/hooks/useNow';
 import { useSystemTheme } from '@/ui/hooks/useSystemTheme';
@@ -30,7 +27,6 @@ export function OptionsApp() {
   const now = useNow();
   const route = useHashRoute();
   const data = useAppData(now);
-  useDemoSeed(data?.settings.schedule.timezone);
 
   const statusParam = route.params.get('status');
   const initialStatus = LEAD_STATUSES.includes(statusParam as LeadStatus)
@@ -85,7 +81,6 @@ export function OptionsApp() {
           <header className="flex items-center justify-between border-b px-6 py-4">
             <div className="flex items-center gap-3">
               <h1 className="text-xl font-semibold">{current?.label}</h1>
-              {isDemoMode() && <Badge variant="secondary">Modo demo · datos ficticios</Badge>}
             </div>
             {data && <StatusPill status={data.status.status} />}
           </header>

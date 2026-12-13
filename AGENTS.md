@@ -17,9 +17,7 @@ Single source of instructions for coding agents in this repo. Do not create `CLA
 ```sh
 pnpm install        # also runs `wxt prepare`
 pnpm dev            # Chrome with the extension loaded (real mode)
-pnpm dev:demo       # demo mode: synthetic DB seed, no Instagram driving
 pnpm build          # production build in .output/chrome-mv3
-pnpm build:demo     # demo build (UI can be opened as plain pages)
 pnpm check          # typecheck + lint + tests (must be green before every commit)
 pnpm test           # vitest run
 pnpm coverage       # vitest with v8 coverage
@@ -35,11 +33,11 @@ src/
   background/         session runner, alarms, capture router, badge (background-only glue)
   core/               PURE logic: scoring, scheduler, triage, queries, extraction, kill switch
   adapters/instagram/ ONLY place that knows Instagram: whitelist, parsers, driver, selectors, blocks
-  db/                 Dexie schema, migrations, repositories, demo seed, backup
+  db/                 Dexie schema, migrations, repositories, backup
   settings/           zod schema, defaults, store
   messaging/          typed message protocol (observer -> content -> background, UI -> background)
   ui/                 React components/pages shared by options and popup (shadcn in ui/components/ui)
-  test/fixtures/      synthetic fixtures only
+  test/               synthetic fixtures, data generators and the fake Instagram tab (tests only)
 docs/ARCHITECTURE.md  architecture, contracts, ASSUMPTIONs, risks, decisions
 ```
 

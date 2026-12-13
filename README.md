@@ -15,12 +15,11 @@ Requirements: Node 22+, pnpm 10+, Google Chrome.
 ```sh
 pnpm install
 pnpm check        # typecheck + lint + tests
-pnpm build        # real build  -> .output/chrome-mv3
-pnpm build:demo   # demo build  -> .output/chrome-mv3-demo (synthetic data, never touches Instagram)
+pnpm build        # -> .output/chrome-mv3
 ```
 
-For development, `pnpm dev` (real) or `pnpm dev:demo` (demo) opens a Chrome instance with the
-extension loaded and reloads it on changes.
+For development, `pnpm dev` opens a Chrome instance with the extension loaded and reloads it on
+changes.
 
 ## Load unpacked
 
@@ -29,9 +28,6 @@ extension loaded and reloads it on changes.
 3. Click **Load unpacked** and select the `.output/chrome-mv3` folder.
 4. Pin the extension. The popup shows the status; **Abrir panel** opens the dashboard.
 5. After every new build, click the reload icon on the extension card.
-
-The demo build (`.output/chrome-mv3-demo`) can be loaded the same way to look at the UI with
-synthetic data. Do not load both at once.
 
 ## Manual QA checklist (real Instagram)
 

@@ -12,13 +12,11 @@ import { computeStatus } from '@/core/status';
 import { dateKeyOf, isWithinWindow, MINUTE_MS, startOfNextDay } from '@/core/time';
 import { db } from '@/db';
 import { clearCollectedData } from '@/db/backup';
-import { seedDemoData } from '@/db/demoSeed';
 import { resetRamp, resumeEverything, setUserPaused } from '@/db/ops';
 import { logEvent } from '@/db/repos/events';
 import { setPlannedQuota } from '@/db/repos/quota';
 import { getState, updateState } from '@/db/repos/state';
 import type { StateRecord } from '@/db/schema';
-import { isDemoMode } from '@/env';
 import type { CommandResponse, UiCommand } from '@/messaging/protocol';
 import type { Settings } from '@/settings/schema';
 import { loadSettings } from '@/settings/store';
@@ -103,12 +101,6 @@ async function doWake(): Promise<void> {
     state = await updateState(now, tz, (s) => ({ ...s, killSwitch: decayed }));
   }
 
-  if (isDemoMode()) {
-    if (!state.demoSeeded) await seedDemoData(tz, now);
-    await refreshBadge(settings, state, now);
-    return;
-  }
-
   const ks = checkKillSwitch(state.killSwitch, now);
   const inWindow = isWithinWindow(
     now,
@@ -176,7 +168,6 @@ async function replanToday(): Promise<void> {
 }
 
 async function runNow(): Promise<CommandResponse> {
-  if (isDemoMode()) return { ok: false, error: 'Modo demo: no se ejecutan sesiones reales.' };
   if (runner.isRunning()) return { ok: false, error: 'Ya hay una sesión en curso.' };
   const now = Date.now();
   const settings = await loadSettings();

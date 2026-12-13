@@ -159,7 +159,6 @@ export interface StateRecord {
   activeSession: ActiveSessionCheckpoint | null;
   managedTabId: number | null;
   managedWindowId: number | null;
-  demoSeeded: boolean;
 }
 
 export const DB_NAME = 'gaia-lead-finder';

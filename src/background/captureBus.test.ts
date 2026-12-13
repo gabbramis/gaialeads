@@ -12,8 +12,8 @@ function search(query: string, n = 1): Capture {
     data: {
       users: Array.from({ length: n }, (_, i) => ({
         pk: `${i + 1}`,
-        username: `demo_user_${i + 1}`,
-        fullName: 'Demo',
+        username: `fake_user_${i + 1}`,
+        fullName: 'Ficticio',
         isVerified: false,
         socialContext: null,
         position: i,
