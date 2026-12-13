@@ -65,7 +65,12 @@ function scoreClass(score: number): string {
 
 function SortHeader({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button variant="ghost" size="sm" className="-ml-2 h-8" onClick={onClick}>
+    <Button
+      variant="ghost"
+      size="sm"
+      className="text-brand -ml-2 h-8 text-[0.6875rem] tracking-[0.18em] uppercase"
+      onClick={onClick}
+    >
       {label} <ArrowUpDown className="size-3" />
     </Button>
   );

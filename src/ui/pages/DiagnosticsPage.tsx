@@ -30,7 +30,7 @@ export function DiagnosticsPage({ data, now }: { data: AppData; now: number }) {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Operaciones observadas</CardTitle>
+          <CardTitle>Operaciones observadas</CardTitle>
           <CardDescription>
             Solo se guardan contadores y rutas de campos faltantes, nunca el contenido de las
             respuestas.
@@ -83,7 +83,7 @@ export function DiagnosticsPage({ data, now }: { data: AppData; now: number }) {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Freno de seguridad</CardTitle>
+            <CardTitle>Freno de seguridad</CardTitle>
             <CardDescription>
               1.º evento: pausa 6 h · 2.º: pausa 24 h · 3.º: se desactiva hasta reanudar a mano.
             </CardDescription>
@@ -125,7 +125,7 @@ export function DiagnosticsPage({ data, now }: { data: AppData; now: number }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Estado interno</CardTitle>
+            <CardTitle>Estado interno</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1 text-sm">
             <div>Instalada: {formatDateTime(data.state?.installedAt, tz)}</div>
@@ -149,7 +149,7 @@ export function DiagnosticsPage({ data, now }: { data: AppData; now: number }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Plan del día ({data.today})</CardTitle>
+          <CardTitle>Plan del día ({data.today})</CardTitle>
           <CardDescription>
             {data.plan
               ? `Creado ${formatDateTime(data.plan.createdAt, tz)} · ${data.plan.dayOff ? 'día libre' : `${data.plan.sessions.length} sesiones`} · cupo ${data.plan.quota.searches}/${data.plan.quota.profiles}`
@@ -184,7 +184,7 @@ export function DiagnosticsPage({ data, now }: { data: AppData; now: number }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Últimos errores de lectura</CardTitle>
+          <CardTitle>Últimos errores de lectura</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="space-y-1 text-sm">

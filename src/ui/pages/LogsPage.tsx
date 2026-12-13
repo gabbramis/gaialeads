@@ -39,7 +39,7 @@ export function LogsPage({ timezone }: { timezone: string }) {
     <div className="space-y-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-base">Registro de eventos</CardTitle>
+          <CardTitle>Registro de eventos</CardTitle>
           <Select value={level} onValueChange={(v) => setLevel(v as EventLevel | 'all')}>
             <SelectTrigger className="w-36" aria-label="Nivel">
               <SelectValue />
@@ -97,7 +97,7 @@ export function LogsPage({ timezone }: { timezone: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Historial de sesiones</CardTitle>
+          <CardTitle>Historial de sesiones</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>

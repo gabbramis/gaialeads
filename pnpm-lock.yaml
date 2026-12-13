@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/monsieur-la-doulaise':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/playfair-display':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@hookform/resolvers':
         specifier: ^7.0.16
         version: 7.0.16(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
@@ -251,6 +257,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource/monsieur-la-doulaise@5.3.1':
+    resolution: {integrity: sha512-Qp29Q2z4VYls/UtZhgvOv2jmxHz5r2i2CKbSeUyvDQh+/IYARsGf3SBRd1MVvtU6gjCTrgblIwcEGEqUkVNkVQ==}
+
+  '@fontsource/playfair-display@5.3.1':
+    resolution: {integrity: sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==}
 
   '@hookform/resolvers@7.0.16':
     resolution: {integrity: sha512-rOrbtPuzfl1M8n90FDYN5fjdSJMHnOPYK8HOcH3Jd9M0Ao5RYUEWCcDS1DghFSJ0LJ7HDrz+3a/e9jALFkGIPQ==}
@@ -2757,6 +2769,10 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource/monsieur-la-doulaise@5.3.1': {}
+
+  '@fontsource/playfair-display@5.3.1': {}
 
   '@hookform/resolvers@7.0.16(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)':
     dependencies:

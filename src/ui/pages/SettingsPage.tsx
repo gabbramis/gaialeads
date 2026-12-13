@@ -52,7 +52,7 @@ function Section({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2">{children}</CardContent>
@@ -323,7 +323,7 @@ function ActionsCard({ data }: { data: AppData }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Acciones</CardTitle>
+        <CardTitle>Acciones</CardTitle>
         <CardDescription>
           Día {day} de la rampa: {ramp.searches} búsquedas / {ramp.profiles} perfiles por día
           (±25%).

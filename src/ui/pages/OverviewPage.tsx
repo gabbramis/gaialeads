@@ -124,9 +124,7 @@ export function OverviewPage({ data, now }: { data: AppData; now: number }) {
         <Card>
           <CardHeader>
             <CardDescription>Cupo de hoy · día {day} de la rampa</CardDescription>
-            <CardTitle className="text-base">
-              {data.plan?.dayOff ? 'Hoy es día libre' : 'Uso del día'}
-            </CardTitle>
+            <CardTitle>{data.plan?.dayOff ? 'Hoy es día libre' : 'Uso del día'}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <QuotaBar
@@ -147,7 +145,7 @@ export function OverviewPage({ data, now }: { data: AppData; now: number }) {
         <Card>
           <CardHeader>
             <CardDescription>Próxima sesión</CardDescription>
-            <CardTitle className="flex items-center gap-2 text-base">
+            <CardTitle className="flex items-center gap-2">
               <CalendarClock className="size-4" />
               {next
                 ? `${formatTime(next.start, tz)} (${formatRelative(next.start, now)})`
@@ -171,7 +169,7 @@ export function OverviewPage({ data, now }: { data: AppData; now: number }) {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Embudo</CardTitle>
+            <CardTitle>Embudo</CardTitle>
             <CardDescription>Desde la instalación</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -194,7 +192,7 @@ export function OverviewPage({ data, now }: { data: AppData; now: number }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Leads calificados por estado</CardTitle>
+            <CardTitle>Leads calificados por estado</CardTitle>
             <CardDescription>
               Los cambios de estado los hacés vos en la tabla de leads
             </CardDescription>
@@ -217,7 +215,7 @@ export function OverviewPage({ data, now }: { data: AppData; now: number }) {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Plan de hoy</CardTitle>
+            <CardTitle>Plan de hoy</CardTitle>
             <CardDescription>
               {data.plan
                 ? `${data.plan.sessions.length} sesiones · cupo ${data.plan.quota.searches} búsquedas / ${data.plan.quota.profiles} perfiles`
@@ -249,7 +247,7 @@ export function OverviewPage({ data, now }: { data: AppData; now: number }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Últimas sesiones</CardTitle>
+            <CardTitle>Últimas sesiones</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>

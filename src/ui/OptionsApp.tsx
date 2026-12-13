@@ -1,6 +1,7 @@
-import { Activity, FileText, LayoutDashboard, Settings2, Stethoscope, Users } from 'lucide-react';
+import { FileText, LayoutDashboard, Settings2, Stethoscope, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { LEAD_STATUSES, type LeadStatus } from '@/core/types';
+import { BrandLockup } from '@/ui/components/Brand';
 import { StatusPill } from '@/ui/components/StatusPill';
 import { TooltipProvider } from '@/ui/components/ui/tooltip';
 import { useAppData } from '@/ui/hooks/useAppData';
@@ -57,45 +58,61 @@ export function OptionsApp() {
   return (
     <TooltipProvider>
       <div className="flex min-h-screen">
-        <aside className="bg-muted/30 hidden w-56 shrink-0 border-r p-4 md:block">
-          <div className="mb-6 flex items-center gap-2 font-semibold">
-            <Activity className="size-5" /> Gaia Lead Finder
-          </div>
-          <nav className="space-y-1">
+        <aside className="bg-sidebar text-sidebar-foreground border-sidebar-border sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r px-5 py-6 md:flex">
+          <BrandLockup />
+          <p className="eyebrow text-sidebar-primary/80 mt-6 mb-3">Panel</p>
+          <nav className="space-y-0.5">
+            {NAV.map((n) => {
+              const active = current?.path === n.path;
+              return (
+                <a
+                  key={n.path}
+                  href={`#${n.path}`}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'hover:bg-sidebar-accent flex items-center gap-3 border-l-2 border-transparent px-3 py-2 text-sm transition-colors',
+                    active
+                      ? 'border-sidebar-primary bg-sidebar-accent text-sidebar-primary'
+                      : 'text-sidebar-foreground/80 hover:text-sidebar-foreground',
+                  )}
+                >
+                  {n.icon}
+                  {n.label}
+                </a>
+              );
+            })}
+          </nav>
+          <p className="text-sidebar-foreground/50 mt-auto text-xs leading-relaxed">
+            Gaia Studio · Montevideo
+            <br />
+            Todo queda en este navegador.
+          </p>
+        </aside>
+        <main className="min-w-0 flex-1">
+          <header className="flex items-end justify-between gap-4 border-b px-6 pt-7 pb-5 md:px-10">
+            <div>
+              <p className="eyebrow mb-2">Gaia Lead Finder</p>
+              <h1 className="font-serif text-4xl leading-none font-normal tracking-tight">
+                {current?.label}
+              </h1>
+            </div>
+            {data && <StatusPill status={data.status.status} />}
+          </header>
+          <nav className="bg-sidebar text-sidebar-foreground flex gap-1 overflow-x-auto px-4 py-2 md:hidden">
             {NAV.map((n) => (
               <a
                 key={n.path}
                 href={`#${n.path}`}
                 className={cn(
-                  'hover:bg-accent flex items-center gap-2 rounded-md px-3 py-2 text-sm',
-                  current?.path === n.path && 'bg-accent font-medium',
+                  'px-3 py-1 text-sm whitespace-nowrap',
+                  current?.path === n.path && 'text-sidebar-primary',
                 )}
               >
-                {n.icon}
                 {n.label}
               </a>
             ))}
           </nav>
-        </aside>
-        <main className="min-w-0 flex-1">
-          <header className="flex items-center justify-between border-b px-6 py-4">
-            <div className="flex items-center gap-3">
-              <h1 className="text-xl font-semibold">{current?.label}</h1>
-            </div>
-            {data && <StatusPill status={data.status.status} />}
-          </header>
-          <nav className="flex gap-1 overflow-x-auto border-b px-4 py-2 md:hidden">
-            {NAV.map((n) => (
-              <a
-                key={n.path}
-                href={`#${n.path}`}
-                className="hover:bg-accent rounded-md px-3 py-1 text-sm whitespace-nowrap"
-              >
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <div className="p-6">{page}</div>
+          <div className="p-6 md:px-10 md:py-8">{page}</div>
         </main>
       </div>
     </TooltipProvider>

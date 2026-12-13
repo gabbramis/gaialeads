@@ -37,7 +37,7 @@ export function NotificationsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Avisos</CardTitle>
+        <CardTitle>Avisos</CardTitle>
         <CardDescription>
           Notificación del sistema cuando se activa el freno de seguridad (sesión cerrada,
           verificación o bloqueo de Instagram).
