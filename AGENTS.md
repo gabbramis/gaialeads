@@ -87,6 +87,8 @@ Never loosen the operations whitelist to make something work.
 - Table-driven tests for scoring, exclusions, extraction, triage, query generation and the kill switch.
 - Scheduler tests use a seeded RNG and assert invariants (window, gaps, bounds, caps, ramp, day-off rate, no repeated patterns).
 - Parser tests run against synthetic fixtures, including missing/null fields, `for (;;);` prefixes and extra fields.
+- DOM code (driver) runs under `happy-dom`: add `// @vitest-environment happy-dom` at the top of the test file.
+- Code that uses Dexie runs against `fake-indexeddb`: `import 'fake-indexeddb/auto'` first in the test file, and clear tables in `beforeEach`.
 
 ## Docs and tools
 
@@ -100,3 +102,4 @@ Never loosen the operations whitelist to make something work.
 - Instagram-facing changes update `docs/ARCHITECTURE.md` ASSUMPTIONs.
 - UI copy in Spanish; code/docs/commits in English.
 - One Conventional Commit per logical change.
+- **After every modification or commit, run `pnpm build`** (real build into `.output/chrome-mv3`) so the owner can reload the unpacked extension in `chrome://extensions` and test the change. Report if the build fails.

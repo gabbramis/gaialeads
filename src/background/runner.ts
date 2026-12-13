@@ -106,9 +106,14 @@ export class SessionRunner {
   readonly bus = new CaptureBus();
   private active: ActiveRun | null = null;
 
+  /**
+   * @param options.timeScale multiplies pacing delays (pauses, dwell, keystrokes). Tests use a small
+   * value; real runs use 1. Capture timeouts are not scaled.
+   */
   constructor(
     private readonly rng: Rng,
     private readonly onFinished: () => void,
+    private readonly options: { timeScale?: number } = {},
   ) {}
 
   isRunning(): boolean {
@@ -162,7 +167,11 @@ export class SessionRunner {
       wakers: new Set(),
       keepalive: setInterval(() => {
         // Any extension API call keeps the MV3 service worker alive during a session.
-        void browser.runtime.getPlatformInfo();
+        try {
+          void browser.runtime.getPlatformInfo().catch(() => undefined);
+        } catch {
+          // Best effort.
+        }
       }, KEEPALIVE_MS),
     };
     this.active = run;
@@ -236,37 +245,45 @@ export class SessionRunner {
     if (!run) return;
     const now = Date.now();
     run.cp.captures++;
+    const parseFailure = !capture.ok && capture.status === 200 && !capture.graphqlErrors;
+    if (parseFailure) run.cp.parseFailures++;
+    // Stop and hand the capture to the runner before any database write.
+    const block = blockReasonForCapture(capture);
+    if (block) this.abort(block);
+    this.bus.push(capture);
+
     if (capture.ok) {
       await recordCaptureOutcome(
         capture.operation,
         { kind: 'success', missingPaths: capture.missingPaths },
         now,
       );
-    } else if (capture.status !== 200 || capture.graphqlErrors) {
-      await recordCaptureOutcome(capture.operation, { kind: 'httpError' }, now);
-    } else {
-      run.cp.parseFailures++;
+    } else if (parseFailure) {
       await recordCaptureOutcome(
         capture.operation,
         { kind: 'parseFailure', missingPaths: capture.missingPaths ?? [] },
         now,
       );
+    } else {
+      await recordCaptureOutcome(capture.operation, { kind: 'httpError' }, now);
     }
-    const block = blockReasonForCapture(capture);
     if (block) {
       await logEvent('error', 'block_signal', 'Señal de bloqueo en una respuesta de Instagram.', {
         operation: capture.operation,
         status: capture.status,
         reason: block,
       });
-      this.abort(block);
     }
-    this.bus.push(capture);
   }
 
   // ---------- internals ----------
 
   private sleep(ms: number): Promise<void> {
+    return this.wait(ms * (this.options.timeScale ?? 1));
+  }
+
+  /** Interruptible wait (resolves early on abort). Not scaled. */
+  private wait(ms: number): Promise<void> {
     const run = this.active;
     return new Promise((resolve) => {
       if (!run || run.stopReason) return resolve();
@@ -287,7 +304,7 @@ export class SessionRunner {
   ): Promise<Capture | null> {
     const result = await Promise.race([
       this.bus.waitFor(filter, timeoutMs, since),
-      this.sleep(timeoutMs + 50).then(() => null),
+      this.wait(timeoutMs + 50).then(() => null),
     ]);
     return result ?? this.bus.latest(filter, since);
   }

@@ -7,7 +7,13 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/core/**', 'src/adapters/instagram/**', 'src/settings/**', 'src/db/**'],
+      include: [
+        'src/core/**',
+        'src/adapters/instagram/**',
+        'src/settings/**',
+        'src/db/**',
+        'src/background/**',
+      ],
     },
   },
 });

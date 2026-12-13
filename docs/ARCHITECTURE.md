@@ -186,4 +186,4 @@ MV3 lifecycle: a 20 s keepalive (`runtime.getPlatformInfo`) runs during sessions
 - **2026-12-13** — "Run a session now" respects the time window, the user pause and the kill switch; it is just an extra session in today's plan.
 - **2026-12-13** — Added `user_stopped` stop reason for the dashboard "stop session" button (not a block signal).
 - **2026-12-13** — Optional fields missing from an otherwise usable response are recorded as "soft" missing paths in diagnostics without counting as parse failures.
-- **2026-12-13** — Driver DOM code and the runner have no automated end-to-end tests (no DOM or IndexedDB test environment in the dependency set); core decisions they rely on are table-tested. Candidates for later: `happy-dom` and `fake-indexeddb`.
+- **2026-12-13** — Added `happy-dom` (driver DOM tests) and `fake-indexeddb` (runner and planner tests against Dexie) as dev dependencies. Runner tests drive a scripted fake tab (`src/test/fakeInstagram.ts`) with a `timeScale` option that shortens pacing delays; they still say nothing about real Instagram.
